@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project E</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+body {
+    font-family: 'Montserrat', sans-serif;
+    margin:0; padding:0;
+    height:100vh;
+    background: linear-gradient(135deg, #1a1a1a, #3b3b3b);
+    color:white;
+    overflow:hidden;
+}
+.page {
+    position:absolute;
+    top:0; left:0;
+    height:100vh; width:100%;
+    display:none;
+    opacity:0;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    overflow-y:auto;
+    padding:20px;
+    box-sizing:border-box;
+}
+.page.active {
+    display:block;
+    opacity:1;
+    transform:translateY(0);
+    z-index:10;
+    animation:fadeSlide 0.6s ease;
+}
+@keyframes fadeSlide {
+    from { opacity:0; transform:translateY(15px); }
+    to { opacity:1; transform:translateY(0); }
+}
+#loginPage { display:flex; justify-content:center; align-items:center; }
+#loginCard, #homeHeader, #progressCard, .subCard {
+    background: rgba(0,0,0,0.6);
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.6);
+    text-align:center;
+}
+#loginCard { width:350px; }
+input, button {
+    width:100%;
+    margin:8px 0;
+    padding:12px;
+    border-radius:10px;
+    font-size:14px;
+    border:none;
+}
+input { border:1px solid #888; background:#2b2b2b; color:white; text-align:center; }
+button { background:#4cafef; color:white; cursor:pointer; transition:background 0.3s, transform 0.2s; }
+button:hover { background:#3b8dd8; transform:translateY(-2px); }
+#homeHeader { margin-bottom:10px; }
+.link-btn { display:inline-block; margin:15px; padding:15px 25px; background:#333; border-radius:10px; text-decoration:none; color:white; transition: background 0.3s; }
+.link-btn:hover { background:#555; }
+ul { list-style:none; padding:0; }
+li { padding:12px; margin:10px 0; background:#2e2e2e; border-radius:10px; cursor:pointer; }
+label { display:block; margin:10px 0; }
+input[type=number] { width:50px; }
+
+/* Toast styling */
+.toast {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #4cafef;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    z-index: 1000;
+}
+.toast.show { opacity:1; transform: translateX(-50%) translateY(0); }
+
+/* Countdown styling on Home page */
+#bigCountdown {
+    text-align:center;
+    font-size:22px;
+    font-weight:600;
+    margin-bottom:20px;
+    color:#4cafef;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Toast -->
+<div id="toast" class="toast">Thank you! Have a great day, E.</div>
+
+<!-- Login Page -->
+<div class="page active" id="loginPage">
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%;">
+        <div id="loginCard">
+            <h1>PROJECT E</h1>
+            <input type="password" id="password" placeholder="Enter password">
+            <button onclick="login()">Enter</button>
+        </div>
+    </div>
+</div>
+
+<!-- Home Page -->
+<div class="page" id="homePage">
+    <div id="homeHeader">
+        <h1>Home</h1>
+        <h2 style="font-weight:400; margin-top:5px; color:#ccc;">Welcome Back, E</h2>
+    </div>
+
+    <!-- Countdown only here -->
+    <div id="bigCountdown"></div>
+
+    <div id="homeContent">
+        <div class="section">
+            <h2>Quick Links</h2>
+            <a href="#" class="link-btn" onclick="goToProgress()">Progress</a>
+            <a href="#" class="link-btn" onclick="goToSkillTree()">Skill Tree</a>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Page -->
+<div class="page" id="progressPage">
+    <div id="progressCard">
+        <h2>Progress</h2>
+        <ul>
+            <li onclick="goToSubPage('physiquePage')">Physique</li>
+            <li onclick="goToSubPage('appearancePage')">Appearance</li>
+            <li onclick="goToSubPage('mindPage')">Mind</li>
+        </ul>
+        <button onclick="backHome()">Back</button>
+    </div>
+</div>
+
+<!-- Sub Pages -->
+<div class="page" id="physiquePage">
+    <div class="subCard">
+        <h2>Physique</h2>
+        <canvas id="graphPhysique" width="400" height="200"></canvas>
+        <h3>Daily Questions</h3>
+        <label>1. How was my training today? <input type="number" min="1" max="10" id="physiqueq1"></label>
+        <label>2. Did I eat healthy today? <input type="number" min="1" max="10" id="physiqueq2"></label>
+        <label>3. Did I skip workouts? <input type="checkbox" id="physiqueq3"> (Yes = 0, No = 10)</label>
+        <label>4. How motivated did I feel? <input type="number" min="1" max="10" id="physiqueq4"></label>
+        <label>5. Did I take care of recovery? <input type="number" min="1" max="10" id="physiqueq5"></label>
+        <button onclick="submitRatings('physique')">Submit</button>
+        <button onclick="backToProgress()">Back</button>
+    </div>
+</div>
+
+<div class="page" id="appearancePage">
+    <div class="subCard">
+        <h2>Appearance</h2>
+        <canvas id="graphAppearance" width="400" height="200"></canvas>
+        <h3>Daily Questions</h3>
+        <label>1. How satisfied am I today? <input type="number" min="1" max="10" id="appearanceq1"></label>
+        <label>2. Did I maintain good hygiene? <input type="number" min="1" max="10" id="appearanceq2"></label>
+        <label>3. Did I dress well? <input type="checkbox" id="appearanceq3"> (Yes = 10, No = 0)</label>
+        <label>4. Did I avoid bad habits? <input type="checkbox" id="appearanceq4"> (Yes = 10, No = 0)</label>
+        <label>5. How consistent was I with self-care? <input type="number" min="1" max="10" id="appearanceq5"></label>
+        <button onclick="submitRatings('appearance')">Submit</button>
+        <button onclick="backToProgress()">Back</button>
+    </div>
+</div>
+
+<div class="page" id="mindPage">
+    <div class="subCard">
+        <h2>Mind</h2>
+        <canvas id="graphMind" width="400" height="200"></canvas>
+        <h3>Daily Questions</h3>
+        <label>1. How focused was I today? <input type="number" min="1" max="10" id="mindq1"></label>
+        <label>2. Did I engage in learning? <input type="number" min="1" max="10" id="mindq2"></label>
+        <label>3. Did I procrastinate? <input type="checkbox" id="mindq3"> (Yes = 0, No = 10)</label>
+        <label>4. How calm and mindful did I feel? <input type="number" min="1" max="10" id="mindq4"></label>
+        <label>5. Did I plan and review my day effectively? <input type="number" min="1" max="10" id="mindq5"></label>
+        <button onclick="submitRatings('mind')">Submit</button>
+        <button onclick="backToProgress()">Back</button>
+    </div>
+</div>
+
+<script>
+// Page navigation
+function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+function login(){
+    const val = document.getElementById('password').value;
+    if(val==='reset.e') showPage('homePage');
+    else alert('Wrong password!');
+}
+function logout(){ document.getElementById('password').value=''; showPage('loginPage'); }
+function goToProgress(){ showPage('progressPage'); }
+function backHome(){ showPage('homePage'); }
+function goToSubPage(id){ showPage(id); }
+function backToProgress(){ showPage('progressPage'); }
+
+// Skill Tree navigation
+function goToSkillTree(){
+    alert("Skill Tree page coming soon!");
+}
+
+// Toast
+function showToast(message){
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(()=>{ toast.classList.remove('show'); }, 3000);
+}
+
+// Submit ratings
+function getToday(){ 
+    let now = new Date(); 
+    now.setHours(now.getHours()+5.5); // IST
+    return now.toISOString().split('T')[0]; 
+}
+function submitRatings(category){
+    let today = getToday();
+    let data = JSON.parse(localStorage.getItem(category+'Data')||'{}');
+
+    if(data[today]){
+        showToast("Today's answers already submitted");
+        return;
+    }
+
+    function getVal(qid,type='num'){
+        let el = document.getElementById(category+'q'+qid);
+        if(!el) return 5;
+        if(type==='num') return parseInt(el.value)||5;
+        if(type==='check') return el.checked?10:0;
+    }
+
+    data[today] = {
+        q1: getVal(1),
+        q2: getVal(2),
+        q3: getVal(3,'check'),
+        q4: getVal(4),
+        q5: getVal(5)
+    };
+    localStorage.setItem(category+'Data', JSON.stringify(data));
+    drawGraph(category);
+    showToast("Thank you! Have a great day, E.");
+}
+
+// Charts
+function drawGraph(category){
+    let data = JSON.parse(localStorage.getItem(category+'Data')||'{}');
+    let labels = Object.keys(data).sort();
+    let values = labels.map(d=>{
+        let sum=0, c=0;
+        for(let q in data[d]){ sum+=data[d][q]; c++; }
+        return Math.round(sum/c);
+    });
+    let ctx = document.getElementById('graph'+category.charAt(0).toUpperCase()+category.slice(1)).getContext('2d');
+    if(window[category+'Chart']) window[category+'Chart'].destroy();
+    window[category+'Chart'] = new Chart(ctx, {
+        type:'line',
+        data:{ labels:labels, datasets:[{ label:'Average Rating', data:values, borderColor:'#4cafef', fill:false }]},
+        options:{ scales:{ y:{ min:0, max:10 } } }
+    });
+}
+['physique','appearance','mind'].forEach(c=>drawGraph(c));
+
+// Countdown to July 2, 2028
+function updateCountdown(){
+    let now = new Date();
+    let target = new Date('2028-07-02T00:00:00Z'); // UTC
+    let diff = target - now;
+    if(diff<0) diff=0;
+    let days = Math.floor(diff/(1000*60*60*24));
+    let hours = Math.floor((diff/(1000*60*60))%24);
+    let minutes = Math.floor((diff/(1000*60))%60);
+    let seconds = Math.floor((diff/1000)%60);
+    document.getElementById('bigCountdown').textContent = `Time to July 2, 2028: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+}
+setInterval(updateCountdown,1000);
+updateCountdown();
+
+</script>
+</body>
+</html>
